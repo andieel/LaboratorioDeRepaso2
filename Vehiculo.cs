@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LaboratorioDeRepaso2
 {
-    internal class Vehiculo
+    public class Vehiculo
     {
         string placa;
         string marca;

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LaboratorioDeRepaso2
 {
-    internal class Alquiler
+    public class Alquiler
     {
         string nit;
         string placa;

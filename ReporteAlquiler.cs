@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LaboratorioDeRepaso2
 {
-    internal class ReporteAlquiler
+    public class ReporteAlquiler
     {
         string nombreCliente;
         string marca;

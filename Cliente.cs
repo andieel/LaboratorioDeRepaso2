@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LaboratorioDeRepaso2
 {
-    internal class Cliente
+    public class Cliente
     {
         string nit;
         string nombre;

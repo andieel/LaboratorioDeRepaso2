@@ -13,14 +13,15 @@ namespace LaboratorioDeRepaso2
 {
     public partial class Form1 : Form
     {
-        // Listas para manejar los datos en memoria
-        List<Cliente> clientes = new List<Cliente>();
-        List<Vehiculo> vehiculos = new List<Vehiculo>();
-        List<Alquiler> alquileres = new List<Alquiler>();
+        // Listas para manejar los datos en memoria - ahora estáticas para acceso global
+        public static List<Cliente> clientes = new List<Cliente>();
+        public static List<Vehiculo> vehiculos = new List<Vehiculo>();
+        public static List<Alquiler> alquileres = new List<Alquiler>();
 
         public Form1()
         {
             InitializeComponent();
+            this.IsMdiContainer = true;
         }
 
         private void Form1_Load_1(object sender, EventArgs e)
@@ -29,19 +30,14 @@ namespace LaboratorioDeRepaso2
             LeerClientes();
             LeerVehiculos();
             LeerAlquileres();
-
-            // Mostrar en los GridViews correspondientes
-            MostrarGrillas();
-            CalcularReporte();
         }
-            
-        
 
-        private void LeerClientes()
+        public static void LeerClientes()
         {
             string fileName = "Clientes.txt";
             if (!File.Exists(fileName)) return;
 
+            clientes.Clear();
             using (FileStream stream = new FileStream(fileName, FileMode.Open, FileAccess.Read))
             using (StreamReader reader = new StreamReader(stream))
             {
@@ -56,11 +52,12 @@ namespace LaboratorioDeRepaso2
             }
         }
 
-        private void LeerVehiculos()
+        public static void LeerVehiculos()
         {
             string fileName = "Vehiculos.txt";
             if (!File.Exists(fileName)) return;
 
+            vehiculos.Clear();
             using (FileStream stream = new FileStream(fileName, FileMode.Open, FileAccess.Read))
             using (StreamReader reader = new StreamReader(stream))
             {
@@ -77,11 +74,12 @@ namespace LaboratorioDeRepaso2
             }
         }
 
-        private void LeerAlquileres()
+        public static void LeerAlquileres()
         {
             string fileName = "Alquileres.txt";
             if (!File.Exists(fileName)) return;
 
+            alquileres.Clear();
             using (FileStream stream = new FileStream(fileName, FileMode.Open, FileAccess.Read))
             using (StreamReader reader = new StreamReader(stream))
             {
@@ -98,7 +96,7 @@ namespace LaboratorioDeRepaso2
             }
         }
         
-        private void GuardarVehiculo()
+        public static void GuardarVehiculo()
         {
             using (FileStream stream = new FileStream("Vehiculos.txt", FileMode.Create, FileAccess.Write))
             using (StreamWriter writer = new StreamWriter(stream))
@@ -114,7 +112,7 @@ namespace LaboratorioDeRepaso2
             }
         }
 
-        private void GuardarAlquiler()
+        public static void GuardarAlquiler()
         {
             using (FileStream stream = new FileStream("Alquileres.txt", FileMode.Create, FileAccess.Write))
             using (StreamWriter writer = new StreamWriter(stream))
@@ -130,93 +128,26 @@ namespace LaboratorioDeRepaso2
             }
         }
 
-        private void dataGridViewVehiculo_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        private void vehiculosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            // Validar si la placa ya existe
-            string placaNueva = textBoxPlaca.Text;
-            if (vehiculos.Any(v => v.Placa == placaNueva))
-            {
-                MessageBox.Show("Error: Ya existe un vehículo con esa placa.");
-                return;
-            }
-
-            Vehiculo vehiculo = new Vehiculo();
-            vehiculo.Placa = textBoxPlaca.Text;
-            vehiculo.Marca = textBoxMarca.Text;
-            vehiculo.Modelo = (int)numericUpDownModelo.Value;
-            vehiculo.Color = textBoxColor.Text;
-            vehiculo.PrecioKilometro = numericUpDownPrecioKm.Value;
-
-            vehiculos.Add(vehiculo);
-            GuardarVehiculo();
-            MostrarGrillas();
-            MessageBox.Show("Vehículo guardado exitosamente.");
+            FrmVehiculos frm = new FrmVehiculos();
+            frm.MdiParent = this;
+            frm.Show();
         }
 
-        private void MostrarGrillas()
+        private void alquileresToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            dataGridViewVehiculo.DataSource = null;
-            dataGridViewVehiculo.DataSource = vehiculos;
-
-            dataGridViewClientes.DataSource = null;
-            dataGridViewClientes.DataSource = clientes;
+            FrmAlquileres frm = new FrmAlquileres();
+            frm.MdiParent = this;
+            frm.Show();
         }
 
-        private void CalcularReporte()
+        private void reportesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            List<ReporteAlquiler> listaReporte = new List<ReporteAlquiler>();
-            double maxKm = 0;
-
-            foreach (var alq in alquileres)
-            {
-                // Buscamos los datos cruzados
-                var cliente = clientes.FirstOrDefault(c => c.Nit == alq.Nit);
-                var vehiculo = vehiculos.FirstOrDefault(v => v.Placa == alq.Placa);
-
-                if (cliente != null && vehiculo != null)
-                {
-                    decimal total = (decimal)alq.Kilometros * vehiculo.PrecioKilometro;
-
-                    listaReporte.Add(new ReporteAlquiler
-                    {
-                        NombreCliente = cliente.Nombre,
-                        Marca = vehiculo.Marca,
-                        Modelo = vehiculo.Modelo,
-                        Placa = vehiculo.Placa,
-                        FechaDevolucion = alq.FechaDevolucion,
-                        TotalPagar = total
-                    });
-
-                    // Validar el récord de kilómetros
-                    if (alq.Kilometros > maxKm)
-                    {
-                        maxKm = alq.Kilometros;
-                    }
-                }
-            }
-
-            dataGridViewReporte.DataSource = null;
-            dataGridViewReporte.DataSource = listaReporte;
-            labelMaxKilometros.Text = maxKm.ToString();
+            FrmReportes frm = new FrmReportes();
+            frm.MdiParent = this;
+            frm.Show();
         }
-
-        private void buttonRegistarAlquiler_Click(object sender, EventArgs e)
-        {
-            
-            Alquiler alquiler = new Alquiler();
-            alquiler.Nit = textBoxNit.Text;
-            alquiler.Placa = txtPlacaAlquiler.Text;
-            alquiler.FechaAlquiler = dtpFechaAlquiler.Value;
-            alquiler.FechaDevolucion = dtpFechaDevolucion.Value;
-            alquiler.Kilometros = (double)numKmRecorridos.Value;
-
-            alquileres.Add(alquiler);
-            GuardarAlquiler();
-            CalcularReporte();
-            MessageBox.Show("Alquiler registrado correctamente.");
-        }
-
-       
     }
     }
 
